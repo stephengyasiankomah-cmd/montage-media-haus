@@ -1,0 +1,1 @@
+/* Supabase public project settings. The anon key is designed for browser use; secure all tables with the supplied Row Level Security policies. Never put a service-role key here. */ window.MMH_CONFIG={supabaseUrl:"",supabaseAnonKey:""};
