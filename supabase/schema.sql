@@ -30,3 +30,14 @@ create policy "public reads active packages" on public.packages for select to an
 create policy "admin manages packages" on public.packages for all to authenticated using(public.is_super_admin()) with check(public.is_super_admin());
 -- Provision exactly one owner: insert into public.super_admins(user_id) values ('AUTH-USER-UUID-HERE');
 -- Disable sign-ups in Supabase Auth settings. Never expose a service-role key in browser code.
+
+-- Public portfolio media bucket; uploads/deletes remain Super Admin-only.
+insert into storage.buckets(id,name,public) values('media','media',true) on conflict(id) do nothing;
+drop policy if exists "public reads montage media" on storage.objects;
+create policy "public reads montage media" on storage.objects for select to anon,authenticated using(bucket_id='media');
+drop policy if exists "super admin uploads montage media" on storage.objects;
+create policy "super admin uploads montage media" on storage.objects for insert to authenticated with check(bucket_id='media' and public.is_super_admin());
+drop policy if exists "super admin updates montage media" on storage.objects;
+create policy "super admin updates montage media" on storage.objects for update to authenticated using(bucket_id='media' and public.is_super_admin()) with check(bucket_id='media' and public.is_super_admin());
+drop policy if exists "super admin deletes montage media" on storage.objects;
+create policy "super admin deletes montage media" on storage.objects for delete to authenticated using(bucket_id='media' and public.is_super_admin());
